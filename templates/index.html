@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealifyAI project</title>
+
+    <!-- bootstrap CDN -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <!-- never delete  bootstrap 4 --> 
+
+    <!--  font awesome: -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    
+    
+<style>
+/* font import */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@500&display=swap');
+
+/* don't display scrollbar */
+body::-webkit-scrollbar { /* chorme etc*/
+    display: none;
+}
+body {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+
+    font-family: 'Open Sans', sans-serif;
+    font-size: 17.5px;
+    color: black;
+
+    background-image: url('/static/img/AI_healthcare.jpg'); 
+    background-repeat: no-repeat;
+    background-size: auto 100%;
+    /* background-size: cover;  */
+}
+
+.glass{
+    padding: 15px;
+    background-color: rgba(255, 255, 255, 0.45);
+
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0));
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 10px;
+    border:1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+    
+nav {
+    background-color: rgb(18, 18, 39);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 24px,
+}
+    
+.disease {
+    min-height: 34vh;
+}
+.LLM {
+    min-height: 49vh;
+}
+    
+.contact {
+    color:white !important;
+    font-size: 16px;
+    /* text-decoration: underline; */
+}
+.roboto-font {
+    font-family: 'Roboto', sans-serif;
+} 
+input, a {
+    font-size: 15px !important;
+}    
+</style>
+
+</head>
+
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <a class="navbar-brand"  href="#">
+        <h4 class="font-weight-bold" title="copyright © Tanvir Ishraq Khan"
+            data-toggle="tooltip" data-placement="bottom" >
+            HealifyAI
+        </h4>   
+    </a> 
+
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+
+        <div class="navbar-nav ml-auto roboto-font">
+
+        </div>
+    </div>
+</nav>    
+
+<section class="symptom_interface ">
+<div class="container-fluid">
+<div class="row" >
+
+    <div class="col-md-2"></div>
+
+    <div class="col-md-4 glass disease ml-2 mr-1 my-3">
+        
+        <form action="/" method="POST">
+            <label for="symptoms">
+                <h5 class="font-weight-bold roboto-font">Enter your symptoms:</h5>
+            </label><br>
+            <p class="mb-1" style="font-size: 15px; font-style: italic;">
+                Enter as many symptoms matches for accurate result. Hold down the Ctrl (windows) or Command (Mac) button to select multiple options.
+            </p>
+                <select name="symptoms" multiple class="w-100" style="height: 150px; font-size: 15px">
+                    {% for symptom in symptoms_collection %}
+                        <option value="{{ symptom }}">{{ symptom }}</option>
+                    {% endfor %}
+                </select> <br>
+                <input type="submit" name="symptoms_button" value="Submit" class="my-1 btn btn-primary">
+            </form>
+    </div>
+
+    <div class="col-md-4 result glass disease mr-2 ml-1 my-3">
+      <h5 class="font-weight-bold roboto-font">Health condition Prediction result: </h5>  
+      <table class="w-100 border">
+        <tbody>
+            {% if predictions %}
+                {% for disease, probability in predictions.items() %}
+                <tr>
+                    <td class="px-3">{{ disease }}:  </td>
+                    <td>{{probability}}% {% if probability < 50 %}
+                                        <span style="font-size: 10.5px;">(unlikely)</span>
+                                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="col-md-2"></div>
+
+</div>
+</div>
+</section>
+
+
+<section class="LM_interface mb-3">
+<div class="container-fluid">
+<div class="row " >
+
+    <div class="col-md-2"></div>
+
+    <div class="col-md-8 glass LLM mx-2">
+        <h3 class="text-center font-weight-bold ">
+           Healify-LLM  
+        </h3>
+        <p class="text-center font-italic" style="font-size: 16px;">Chat with Language model </p>
+        <form action="/" method="POST">
+            <label for="text" style="font-size: 16px;">
+                Ask about common and important rare health conditions, diseases, psychology disorders. You can ask about diagnosis, treatment, symptoms, and more:
+            <!-- <p>see full list of health conditions here.</p> -->
+            </label>
+            <a href="#" data-toggle="tooltip" data-placement="right" 
+            title="Pneumocystis carinii pneumonia, accident cerebrovascular, acquired immuno-deficiency syndrome / HIV / hiv infections, adenocarcinoma, adhesion, affect labile, anemia, anxiety state, aphasia, arthritis, asthma, bacteremia, benign prostatic hypertrophy, bipolar disorder, bronchitis, candidiasis / oral candidiasis, carcinoma, cardiomyopathy, cellulitis, cholecystitis, cholelithiasis / biliary calculus, chronic alcoholic intoxication, chronic kidney failure, chronic obstructive airway disease, cirrhosis, colitis, confusion, coronary arteriosclerosis / coronary heart disease, decubitus ulcer, deep vein thrombosis, degenerative polyarthritis, deglutition disorder, dehydration, delirium, delusion, dementia, dependence, depression mental / depressive disorder, diabetes, diverticulitis, diverticulosis, edema pulmonary, effusion pericardial / pericardial effusion body substance, embolism pulmonary, emphysema pulmonary, encephalopathy, endocarditis, epilepsy, exanthema, failure heart, failure heart congestive, failure kidney, fibroid tumor, gastritis, gastroenteritis, gastroesophageal reflux disease, glaucoma, gout, hemiparesis, hemorrhoids, hepatitis, hepatitis B, hepatitis C, hernia, hernia hiatal, hyperbilirubinemia, hypercholesterolemia, hyperglycemia, hyperlipidemia, hypertension pulmonary, hypertensive disease, hypoglycemia, hypothyroidism, ileus, incontinence, infection, infection urinary tract, influenza, insufficiency renal, ischemia, ketoacidosis diabetic , kidney disease, kidney failure acute, lymphatic diseases, lymphoma,malignant neoplasm of breast / carcinoma breast, malignant neoplasm of lung / carcinoma of lung, malignant neoplasm of prostate / carcinoma prostate, malignant neoplasms, malignant neoplasms / primary malignant neoplasm, malignant tumor of colon / carcinoma colon, manic disorder, melanoma, migraine disorders, mitral valve insufficiency, myocardial infarction, neoplasm, neoplasm metastasis, neuropathy, neutropenia, obesity, obesity morbid, osteomyelitis, osteoporosis, overload fluid, pancreatitis, pancytopenia, paranoia, parkinson disease, paroxysmal dyspnea, peripheral vascular disease, personality disorder, pneumonia, pneumonia aspiration, pneumothorax, primary carcinoma of the liver cells, psychotic disorder, pyelonephritis, respiratory failure, schizophrenia, septicemia / systemic infection / sepsis (invertebrate), sickle cell anemia, spasm bronchial, stenosis aortic valve, suicide attempt, tachycardia sinus, thrombocytopaenia, thrombus, tonic-clonic epilepsy / tonic-clonic seizures, transient ischemic attack, tricuspid valve insufficiency, ulcer peptic, upper respiratory infection">
+                Condition List
+            </a>
+            
+            <textarea class="w-100" id="text" name="text" placeholder="e.g. What can you tell me about dehydration? / what are the treatment for stroke?"></textarea>
+            <input type="submit" name="LLM_button" value="Ask" class="btn btn-primary">
+        </form>
+            
+        <div class="LLM response my-2">
+        {% if LLM_output %} 
+            
+            {% if LLM_output[0]['LLM_answer'] %}
+            <!-- <span id="foo" style="font-size: 16px;" class="font-italic">
+                Generating answer for {label}...
+            </span> -->
+                <p> {{ LLM_output[0]['LLM_answer']|safe }} </p> 
+            {% else %}
+                Hi, there is no necessary discernable answer for this query. Feel free to ask more questions. <br>
+            {% endif %} 
+            
+            More subjects you can type questions about : <br>
+            {% for i in range(1, LLM_output|length) %}
+                <button type="button" class="btn  m-1 btn-info btn-sm " > 
+                    {{ LLM_output[i]['label']|capitalize }}
+                </button>
+            {% endfor %}
+        {% endif %} 
+        </div>
+
+    <div class="col-md-2"></div>
+</div>
+</div>
+</section>
+
+<!-- js plugins -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
+
+<!-- tooltip enable -->
+<script>
+    $(document).ready(function(){
+      $('[data-toggle="tooltip"]').tooltip();   
+    });
+</script>
+</body>
+</html>
